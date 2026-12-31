@@ -392,7 +392,7 @@ async function rescue() {
 let ticket = null, going = false, tries = 0, widget = null, gate = 0, rest = 0, script = null;
 try { ticket = JSON.parse(store.get("pass")); } catch {}
 const pass = () => ticket && ticket.d === device && ticket.until > Date.now() ? ticket.p : null;
-const code = () => script = script || new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.onload = () => window.turnstile ? turnstile.ready(ok) : no(); s.onerror = () => { script = null; s.remove(); no(); }; document.head.append(s); });
+const code = () => script = script || new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.onload = () => { if (window.turnstile) ok(); else { script = null; no(); } }; s.onerror = () => { script = null; s.remove(); no(); }; document.head.append(s); });
 const proof = () => new Promise((ok, no) => {
   const end = f => v => { clearTimeout(t); f(v); }, t = setTimeout(() => shownCheck || no("999"), 45000); let shownCheck = false;
   if (widget !== null) turnstile.remove(widget);
